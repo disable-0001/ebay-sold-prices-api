@@ -1,9 +1,12 @@
 # eBay sold prices API: examples in Python, Node.js and MCP
 
-Get what an item **sold for on eBay**: the price, the date and the units of each sold listing, plus the median price and the sell-through rate.
+## Short answer
+
+To get eBay sold prices with an API, send a keyword to `GET https://barcodes.gg/api/v2/prices/sold` with a token.
+The answer holds the median price, the units sold, the sell-through rate and up to 200 sold listings with price and date.
 It works for phones, trading cards, LEGO, watches, sneakers and everything else on eBay.
 
-The examples use the [eBay sold listings API](https://barcodes.gg/ebay-sold-listings-api) of Barcodes.gg. We run that API, and this repository is ours. You do not need an eBay developer account.
+The [eBay sold listings API](https://barcodes.gg/ebay-sold-listings-api) is a service of Barcodes.gg. We run it, and this repository is ours. You do not need an eBay developer account.
 
 ```sh
 curl "https://barcodes.gg/api/v2/prices/sold?q=iphone%2015%20pro%20max%20256gb&condition=used" \
@@ -88,7 +91,7 @@ The same search is the tool `lookup_sold_prices` of the MCP server `https://barc
 claude mcp add --transport http barcodes-gg https://barcodes.gg/mcp --header "Authorization: Bearer YOUR_TOKEN"
 ```
 
-Then ask: "What did a used Dyson V11 sell for on ebay.co.uk in the last 90 days?" More clients: [eBay MCP server](https://barcodes.gg/ebay-mcp-server).
+Then ask: "What did a used Dyson V11 sell for on ebay.co.uk in the last 90 days?" Files for more clients and real answers: [ebay-sold-prices-mcp-server](https://github.com/disable-0001/ebay-sold-prices-mcp-server).
 
 This repository also holds an [agent skill](skills/ebay-sold-comps/SKILL.md) that prices a list of items:
 
@@ -105,7 +108,7 @@ The [Apify Actor](https://apify.com/barcodesgg/ebay-sold-prices) runs the same s
 [n8n/stock-profit-from-ebay-sold-prices.json](n8n/stock-profit-from-ebay-sold-prices.json) is a workflow for n8n (tested with 3.7.6). You upload a CSV with the columns `item` and `cost` in a form.
 You get the list back with the median sold price, the sell-through rate and the estimated profit after your selling fee, best item first. Import the file and add your token as a Header Auth credential.
 
-## eBay's own APIs
+## eBay Marketplace Insights API, Finding API and the alternatives
 
 | Route | Sold items | Who can use it |
 |---|---|---|

@@ -1,0 +1,10 @@
+{
+  "name": "ebay-sold-comps",
+  "version": "1.0.0",
+  "description": "Find what items sold for on eBay: median price, units sold and sell-through, for one item or a CSV list. Needs a Barcodes.gg API token.",
+  "author": { "name": "Barcodes.gg", "email": "mail@barcodes.gg", "url": "https://barcodes.gg" },
+  "homepage": "https://barcodes.gg/ebay-sold-listings-api",
+  "repository": "https://github.com/disable-0001/ebay-sold-prices-api",
+  "license": "MIT",
+  "keywords": ["ebay", "sold listings", "comps", "resale", "pricing", "sell-through"]
+}

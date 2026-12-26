@@ -1,0 +1,8 @@
+{
+  "name": "ebay-sold-prices",
+  "owner": { "name": "Barcodes.gg", "email": "mail@barcodes.gg" },
+  "metadata": { "description": "eBay sold prices for Claude Code." },
+  "plugins": [
+    { "name": "ebay-sold-comps", "source": "./", "description": "Find what items sold for on eBay: median price, units sold and sell-through.", "category": "productivity" }
+  ]
+}

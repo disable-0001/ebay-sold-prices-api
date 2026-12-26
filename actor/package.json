@@ -1,0 +1,1 @@
+{ "name": "ebay-sold-prices", "version": "1.0.0", "private": true, "type": "module", "license": "MIT", "scripts": { "start": "node main.js" }, "dependencies": { "apify": "^3.4.0" } }

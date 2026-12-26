@@ -1,0 +1,30 @@
+{
+  "title": "eBay sold prices input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "apiToken": { "title": "barcodes.gg API token", "type": "string", "editor": "textfield", "isSecret": true,
+      "description": "Token with the 'prices' ability, from https://barcodes.gg/pricing (test: 250 calls in 7 days, no payment method)." },
+    "searches": { "title": "Searches", "type": "array", "editor": "stringList", "prefill": ["iphone 15 pro max 256gb", "charizard ex 199/165 psa 10"],
+      "description": "Keywords, one search per line. Put - before a word to leave it out: iphone 14 pro -max. One API call for each search." },
+    "barcodes": { "title": "Barcodes (sneakers and streetwear)", "type": "array", "editor": "stringList",
+      "description": "UPC or EAN of a shoe size. The API finds the style code and the size first." },
+    "site": { "title": "eBay site", "type": "string", "editor": "select", "default": "com",
+      "enum": ["com", "co.uk", "de", "fr", "it", "es", "ca", "com.au", "at", "ch", "ie", "nl", "pl", "be-fr", "be-nl", "com.my", "all"],
+      "enumTitles": ["ebay.com", "ebay.co.uk", "ebay.de", "ebay.fr", "ebay.it", "ebay.es", "ebay.ca", "ebay.com.au", "ebay.at", "ebay.ch", "ebay.ie", "ebay.nl", "ebay.pl", "ebay.be (French)", "ebay.be (Dutch)", "ebay.com.my", "All sites (USD)"],
+      "description": "Prices are in the currency of the site." },
+    "condition": { "title": "Condition", "type": "string", "editor": "select", "default": "",
+      "enum": ["", "new", "new_with_defects", "refurbished", "used", "parts"],
+      "enumTitles": ["All", "New", "New with defects", "Refurbished", "Used", "For parts"],
+      "description": "Condition of the sold items." },
+    "days": { "title": "Days", "type": "integer", "default": 90, "minimum": 1, "maximum": 1095,
+      "description": "Length of the date range. Sell-through is available up to 365 days." },
+    "minPrice": { "title": "Lowest price", "type": "integer", "minimum": 0, "description": "Leaves out parts and accessories." },
+    "maxPrice": { "title": "Highest price", "type": "integer", "minimum": 0, "description": "In the currency of the site." },
+    "output": { "title": "Output", "type": "string", "editor": "select", "default": "summary",
+      "enum": ["summary", "listings"], "enumTitles": ["One row per search (median, sell-through)", "One row per sold listing"],
+      "description": "What the dataset holds." },
+    "listingsPerSearch": { "title": "Listings per search", "type": "string", "editor": "select", "default": "50",
+      "enum": ["10", "20", "50", "100", "200"], "description": "Only for the output 'One row per sold listing'." }
+  }
+}

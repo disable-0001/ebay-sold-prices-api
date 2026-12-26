@@ -1,0 +1,7 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "eBay sold prices",
+  "properties": {
+    "sold": { "type": "string", "title": "Sold prices", "template": "{{links.apiDefaultDatasetUrl}}/items" }
+  }
+}

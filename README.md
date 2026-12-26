@@ -96,6 +96,10 @@ This repository also holds an [agent skill](skills/ebay-sold-comps/SKILL.md) tha
 npx skills add disable-0001/ebay-sold-prices-api
 ```
 
+## Without code: Apify Actor
+
+The [Apify Actor](https://apify.com/barcodesgg/ebay-sold-prices) runs the same searches and exports the table to CSV, Excel or JSON. Its source is in the folder [actor](actor).
+
 ## eBay's own APIs
 
 | Route | Sold items | Who can use it |

@@ -13,6 +13,8 @@ here = Path(__file__).parent
 assert (here / "ebay_sold.py").read_bytes() == (here / "skills/ebay-sold-comps/scripts/ebay_sold.py").read_bytes(), \
     "copy ebay_sold.py into the skill"
 
+assert (here / "ebay-sold.mjs").read_bytes() == (here / "actor/ebay-sold.mjs").read_bytes(), "copy ebay-sold.mjs into the Actor"
+
 
 def refuse(code, wait):
     headers = Message()

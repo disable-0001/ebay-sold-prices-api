@@ -1,0 +1,29 @@
+{
+  "actorSpecification": 1,
+  "name": "ebay-sold-prices",
+  "title": "eBay Sold Prices: Median, Sell-Through & Listings",
+  "description": "Get eBay sold prices for a list of keywords or barcodes: median, units sold, sell-through and the sold listings with price and date. 16 eBay sites, up to 3 years. Uses the barcodes.gg API with your own token.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "views": {
+        "summary": {
+          "title": "One row per search",
+          "transformation": { "fields": ["search", "site", "currency", "median", "average", "min", "max", "unitsSold", "sellThrough", "listingsSold", "listingsUnsold", "sellers", "salesUsed", "averageShipping", "from", "to"] },
+          "display": { "component": "table" }
+        },
+        "listings": {
+          "title": "Sold listings",
+          "transformation": { "fields": ["search", "soldAt", "title", "price", "shipping", "total", "currency", "unitsSold", "format", "bids", "url"] },
+          "display": { "component": "table" }
+        }
+      }
+    }
+  },
+  "readme": "./README.md",
+  "dockerfile": "../Dockerfile"
+}

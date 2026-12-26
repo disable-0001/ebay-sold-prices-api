@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API des prix vendus eBay : comparatif et générateur de requête</title>
+<meta name="description" content="Quelles API renvoient les ventes terminées d'eBay, qui peut les utiliser, et un formulaire qui écrit la requête en curl, Python et JavaScript.">
+<link rel="canonical" href="https://disable-0001.github.io/ebay-sold-prices-api/fr/">
+<link rel="alternate" hreflang="en" href="https://disable-0001.github.io/ebay-sold-prices-api/">
+<link rel="alternate" hreflang="de" href="https://disable-0001.github.io/ebay-sold-prices-api/de/">
+<link rel="alternate" hreflang="fr" href="https://disable-0001.github.io/ebay-sold-prices-api/fr/">
+<link rel="alternate" hreflang="es" href="https://disable-0001.github.io/ebay-sold-prices-api/es/">
+<link rel="alternate" hreflang="it" href="https://disable-0001.github.io/ebay-sold-prices-api/it/">
+<link rel="alternate" hreflang="x-default" href="https://disable-0001.github.io/ebay-sold-prices-api/">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"API des prix vendus eBay : comparatif et générateur de requête","url":"https://disable-0001.github.io/ebay-sold-prices-api/fr/","description":"Quelles API renvoient les ventes terminées d'eBay, qui peut les utiliser, et un formulaire qui écrit la requête en curl, Python et JavaScript.","inLanguage":"fr","applicationCategory":"DeveloperApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"creator":{"@type":"Organization","name":"Barcodes.gg","url":"https://barcodes.gg/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Comment obtenir les prix vendus d'eBay avec une API ?","acceptedAnswer":{"@type":"Answer","text":"eBay a une API pour les objets vendus, la Marketplace Insights API, mais seuls les développeurs approuvés par eBay peuvent l'utiliser. L'ancienne Finding API est fermée, et la Browse API ne renvoie que les annonces actives. L'autre voie est un service tiers. Barcodes.gg en est un : il renvoie la médiane, le nombre d'unités vendues, le taux de vente et les annonces vendues pour un mot-clé. Cette page est la nôtre : comparez avant de choisir."}},{"@type":"Question","name":"Qu'est-ce que le taux de vente (sell-through) ?","acceptedAnswer":{"@type":"Answer","text":"Les annonces vendues divisées par toutes les annonces terminées, vendues ou non. Un taux de 61 % signifie que 61 annonces terminées sur 100 ont été vendues."}},{"@type":"Question","name":"Le prix tient-il compte d'une offre directe ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Si l'acheteur a payé un prix négocié par offre directe, la réponse indique le prix qu'il a payé."}},{"@type":"Question","name":"Existe-t-il un serveur MCP pour les prix vendus d'eBay ?","acceptedAnswer":{"@type":"Answer","text":"Oui. L'outil lookup_sold_prices de https://barcodes.gg/mcp lance la même recherche dans Claude, Cursor et d'autres assistants IA. Il faut un token."}},{"@type":"Question","name":"Quelles sont les limites ?","acceptedAnswer":{"@type":"Answer","text":"Une recherche avec réponse coûte un appel. Un compte a droit à 200 recherches d'objets vendus par jour. Le service n'est pas fait pour exporter eBay en masse."}},{"@type":"Question","name":"Puis-je vérifier un prix sans compte ?","acceptedAnswer":{"@type":"Answer","text":"Oui. La page eBay sold comps de barcodes.gg permet 5 recherches gratuites par jour."}}]}]</script>
+</head>
+<body>
+<nav><a href=".././" lang="en" hreflang="en">English</a> <a href="../de/" lang="de" hreflang="de">Deutsch</a> <b>Français</b> <a href="../es/" lang="es" hreflang="es">Español</a> <a href="../it/" lang="it" hreflang="it">Italiano</a></nav>
+<main>
+<h1>Comment obtenir les prix vendus d'eBay avec une API ?</h1>
+<p>eBay a une API pour les objets vendus, la Marketplace Insights API, mais seuls les développeurs approuvés par eBay peuvent l'utiliser. L'ancienne Finding API est fermée, et la Browse API ne renvoie que les annonces actives. L'autre voie est un service tiers. Barcodes.gg en est un : il renvoie la médiane, le nombre d'unités vendues, le taux de vente et les annonces vendues pour un mot-clé. Cette page est la nôtre : comparez avant de choisir.</p>
+<h2>Ventes eBay : que renvoie chaque solution ?</h2>
+<div class="scroll"><table><tr><th>Solution</th><th>Objets vendus</th><th>Qui peut l'utiliser</th></tr><tr><td><a href="https://developer.ebay.com/api-docs/buy/marketplace-insights/overview.html">eBay Marketplace Insights API</a></td><td>Oui, 90 jours</td><td>Les développeurs approuvés par eBay</td></tr><tr><td>eBay Finding API (findCompletedItems)</td><td>Autrefois oui</td><td>Personne. eBay l'a fermée en février 2025</td></tr><tr><td>eBay Browse API</td><td>Non, seulement les annonces actives</td><td>Les développeurs eBay avec un accès de production</td></tr><tr><td>Recherche de produits (Terapeak) dans le Seller Hub</td><td>Oui, à l'écran, 3 ans</td><td>Les vendeurs avec le Seller Hub. Pas d'API</td></tr><tr><td><a href="https://barcodes.gg/ebay-sold-listings-api">API des prix vendus de Barcodes.gg</a></td><td>Oui, jusqu'à 3 ans, 16 sites eBay</td><td>Toute personne avec un compte. 250 appels de test en 7 jours, puis à partir de 19 EUR par mois</td></tr></table></div>
+<h2>Créer une requête</h2>
+<form id="f" onsubmit="return false">
+<label class="wide">Recherche<input name="q" required value="iphone 15 pro max 256gb"></label>
+<label>Site eBay<select name="site"><option value="com">ebay.com</option><option value="co.uk">ebay.co.uk</option><option value="de">ebay.de</option><option value="fr" selected>ebay.fr</option><option value="it">ebay.it</option><option value="es">ebay.es</option><option value="ca">ebay.ca</option><option value="com.au">ebay.com.au</option><option value="at">ebay.at</option><option value="ch">ebay.ch</option><option value="ie">ebay.ie</option><option value="nl">ebay.nl</option><option value="pl">ebay.pl</option><option value="be-fr">ebay.be (FR)</option><option value="be-nl">ebay.be (NL)</option><option value="com.my">ebay.com.my</option></select></label>
+<label>État<select name="condition"><option value="">Tous</option><option value="new">Neuf</option><option value="used" selected>Occasion</option><option value="refurbished">Reconditionné</option><option value="parts">Pour pièces</option></select></label>
+<label>Format<select name="buying_format"><option value="" selected>Tous</option><option value="auction">Enchères</option><option value="fixed_price">Achat immédiat</option><option value="best_offer">Offre directe</option></select></label>
+<label>Jours en arrière (1 à 1095)<input name="days" inputmode="decimal" value="90"></label>
+<label>Prix minimum<input name="min_price" inputmode="decimal" value=""></label>
+<label>Prix maximum<input name="max_price" inputmode="decimal" value=""></label>
+</form>
+<p class="note">Un signe moins devant un mot l'exclut : iphone 14 pro -max. Un prix minimum écarte les pièces et les accessoires. La page écrit le code dans votre navigateur et n'envoie aucune requête.</p>
+<h3>curl</h3><pre id="curl">curl &quot;https://barcodes.gg/api/v2/prices/sold?q=iphone%2015%20pro%20max%20256gb&amp;site=fr&amp;condition=used&quot; \
+  -H &quot;Authorization: Bearer YOUR_TOKEN&quot; -H &quot;Accept: application/json&quot;</pre>
+<h3>Python</h3><pre id="python">import requests
+
+r = requests.get(&quot;https://barcodes.gg/api/v2/prices/sold&quot;,
+    params={&quot;q&quot;:&quot;iphone 15 pro max 256gb&quot;,&quot;site&quot;:&quot;fr&quot;,&quot;condition&quot;:&quot;used&quot;},
+    headers={&quot;Authorization&quot;: &quot;Bearer YOUR_TOKEN&quot;, &quot;Accept&quot;: &quot;application/json&quot;})
+r.raise_for_status()
+s = r.json()[&quot;summary&quot;]
+print(s[&quot;median&quot;], s[&quot;currency&quot;], s[&quot;units_sold&quot;], s[&quot;sell_through&quot;])</pre>
+<h3>JavaScript</h3><pre id="js">const r = await fetch(&quot;https://barcodes.gg/api/v2/prices/sold?q=iphone%2015%20pro%20max%20256gb&amp;site=fr&amp;condition=used&quot;, {
+  headers: { Authorization: &quot;Bearer YOUR_TOKEN&quot;, Accept: &quot;application/json&quot; },
+});
+if (!r.ok) throw new Error(r.status);
+const { summary, results } = await r.json();
+console.log(summary.median, summary.currency, summary.units_sold, summary.sell_through);</pre>
+<h2>Résultats réels de cinq recherches</h2>
+<p>Nous avons lancé ces recherches le 26 décembre 2026 sur les 90 derniers jours.</p>
+<div class="scroll"><table><tr><th>Recherche</th><th>Site eBay</th><th class="n">Médiane</th><th class="n">Unités vendues</th><th class="n">Taux de vente</th></tr><tr><td>lego 75192, new, min_price=400</td><td>ebay.de</td><td class="n">681,61 €</td><td class="n">146</td><td class="n">61 %</td></tr><tr><td>rolex submariner 16610, used</td><td>ebay.com</td><td class="n">9 000,00 $US</td><td class="n">125</td><td class="n">9 %</td></tr><tr><td>dyson v11, used, min_price=80</td><td>ebay.co.uk</td><td class="n">124,94 £GB</td><td class="n">224</td><td class="n">66 %</td></tr><tr><td>charizard ex 199/165 psa 10</td><td>ebay.com</td><td class="n">1 155,00 $US</td><td class="n">374</td><td class="n">51 %</td></tr><tr><td>air jordan 1 chicago lost and found, new</td><td>ebay.com</td><td class="n">249,00 $US</td><td class="n">166</td><td class="n">32 %</td></tr></table></div>
+<h2>Questions</h2>
+<h3>Qu'est-ce que le taux de vente (sell-through) ?</h3>
+<p>Les annonces vendues divisées par toutes les annonces terminées, vendues ou non. Un taux de 61 % signifie que 61 annonces terminées sur 100 ont été vendues.</p>
+<h3>Le prix tient-il compte d'une offre directe ?</h3>
+<p>Oui. Si l'acheteur a payé un prix négocié par offre directe, la réponse indique le prix qu'il a payé.</p>
+<h3>Existe-t-il un serveur MCP pour les prix vendus d'eBay ?</h3>
+<p>Oui. L'outil lookup_sold_prices de https://barcodes.gg/mcp lance la même recherche dans Claude, Cursor et d'autres assistants IA. Il faut un token.</p>
+<h3>Quelles sont les limites ?</h3>
+<p>Une recherche avec réponse coûte un appel. Un compte a droit à 200 recherches d'objets vendus par jour. Le service n'est pas fait pour exporter eBay en masse.</p>
+<h3>Puis-je vérifier un prix sans compte ?</h3>
+<p>Oui. La page eBay sold comps de barcodes.gg permet 5 recherches gratuites par jour.</p>
+<ul><li><a href="https://barcodes.gg/tools/ebay-sold-comps">Recherche gratuite : eBay sold comps (en anglais)</a></li><li><a href="https://barcodes.gg/guide/docs/api-instructions/sold-search/">Documentation de tous les paramètres (en anglais)</a></li><li><a href="https://barcodes.gg/compare/ebay-marketplace-insights-api-alternative">Sources du comparatif (en anglais)</a></li><li><a href="https://github.com/disable-0001/ebay-sold-prices-api">Scripts Python et Node.js, workflow n8n</a></li><li><a href="https://github.com/disable-0001/ebay-sold-prices-mcp-server">Serveur MCP avec exemples</a></li></ul>
+</main>
+<footer><p>Réalisé par <a href="https://barcodes.gg/">Barcodes.gg</a>. eBay est une marque d'eBay Inc. Barcodes.gg n'est pas lié à eBay. <a href="https://github.com/disable-0001/ebay-sold-prices-api">GitHub</a></p></footer>
+<script type="module">
+import { build } from "../request.js";
+const f = document.getElementById("f");
+f.addEventListener("input", () => { for (const [id, text] of Object.entries(build(Object.fromEntries(new FormData(f))))) document.getElementById(id).textContent = text; });
+</script>
+</body>
+</html>

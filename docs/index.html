@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eBay sold prices API: compare the options and build a request</title>
+<meta name="description" content="Which APIs return eBay sold prices, who can use them, and a form that writes the request in curl, Python and JavaScript. Updated December 2026.">
+<link rel="canonical" href="https://disable-0001.github.io/ebay-sold-prices-api/">
+<link rel="alternate" hreflang="en" href="https://disable-0001.github.io/ebay-sold-prices-api/">
+<link rel="alternate" hreflang="de" href="https://disable-0001.github.io/ebay-sold-prices-api/de/">
+<link rel="alternate" hreflang="x-default" href="https://disable-0001.github.io/ebay-sold-prices-api/">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"eBay sold prices API: compare the options and build a request","url":"https://disable-0001.github.io/ebay-sold-prices-api/","description":"Which APIs return eBay sold prices, who can use them, and a form that writes the request in curl, Python and JavaScript. Updated December 2026.","inLanguage":"en","applicationCategory":"DeveloperApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"creator":{"@type":"Organization","name":"Barcodes.gg","url":"https://barcodes.gg/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I get eBay sold prices with an API?","acceptedAnswer":{"@type":"Answer","text":"eBay itself has one API for sold items, the Marketplace Insights API, and only developers that eBay approves can use it. The old Finding API is closed, and the Browse API returns active listings only. The other way is a service of a third party. Barcodes.gg is one: it returns the median, the units sold, the sell-through rate and the sold listings for a keyword. This page is ours, so compare before you choose."}},{"@type":"Question","name":"What is sell-through?","acceptedAnswer":{"@type":"Answer","text":"Sold listings divided by the sold and the unsold listings. A rate of 61% means that 61 of 100 ended listings sold."}},{"@type":"Question","name":"Does the price include a Best Offer?","acceptedAnswer":{"@type":"Answer","text":"Yes. When a buyer paid a Best Offer price, the price in the answer is the price that the buyer paid."}},{"@type":"Question","name":"Is there an MCP server for eBay sold prices?","acceptedAnswer":{"@type":"Answer","text":"Yes. The tool lookup_sold_prices of https://barcodes.gg/mcp runs the same search in Claude, Cursor and other AI assistants. It needs a token."}},{"@type":"Question","name":"What are the limits?","acceptedAnswer":{"@type":"Answer","text":"One answered search costs one call. One account has 200 sold searches a day. The service is not made for bulk exports of eBay."}},{"@type":"Question","name":"Can I check a price without an account?","acceptedAnswer":{"@type":"Answer","text":"Yes. The page eBay sold comps on barcodes.gg has 5 free searches a day."}}]}]</script>
+</head>
+<body>
+<nav><b>English</b> <a href="de/" lang="de" hreflang="de">Deutsch</a></nav>
+<main>
+<h1>How do I get eBay sold prices with an API?</h1>
+<p>eBay itself has one API for sold items, the Marketplace Insights API, and only developers that eBay approves can use it. The old Finding API is closed, and the Browse API returns active listings only. The other way is a service of a third party. Barcodes.gg is one: it returns the median, the units sold, the sell-through rate and the sold listings for a keyword. This page is ours, so compare before you choose.</p>
+<h2>eBay sold data: which route returns what</h2>
+<div class="scroll"><table><tr><th>Route</th><th>Sold items</th><th>Who can use it</th></tr><tr><td><a href="https://developer.ebay.com/api-docs/buy/marketplace-insights/overview.html">eBay Marketplace Insights API</a></td><td>Yes, 90 days</td><td>Developers that eBay approves</td></tr><tr><td>eBay Finding API (findCompletedItems)</td><td>It did</td><td>Nobody. eBay closed it in February 2025</td></tr><tr><td>eBay Browse API</td><td>No, active listings only</td><td>eBay developers with production access</td></tr><tr><td>Product research (Terapeak) in Seller Hub</td><td>Yes, on screen, 3 years</td><td>Sellers with Seller Hub. No API</td></tr><tr><td><a href="https://barcodes.gg/ebay-sold-listings-api">Barcodes.gg sold prices API</a></td><td>Yes, up to 3 years, 16 eBay sites</td><td>Anyone with an account. 250 test calls in 7 days, then from EUR 19 a month</td></tr></table></div>
+<h2>Build a request</h2>
+<form id="f" onsubmit="return false">
+<label class="wide">Search<input name="q" required value="iphone 15 pro max 256gb"></label>
+<label>eBay site<select name="site"><option value="com" selected>ebay.com</option><option value="co.uk">ebay.co.uk</option><option value="de">ebay.de</option><option value="fr">ebay.fr</option><option value="it">ebay.it</option><option value="es">ebay.es</option><option value="ca">ebay.ca</option><option value="com.au">ebay.com.au</option><option value="at">ebay.at</option><option value="ch">ebay.ch</option><option value="ie">ebay.ie</option><option value="nl">ebay.nl</option><option value="pl">ebay.pl</option><option value="be-fr">ebay.be (FR)</option><option value="be-nl">ebay.be (NL)</option><option value="com.my">ebay.com.my</option></select></label>
+<label>Condition<select name="condition"><option value="">All</option><option value="new">New</option><option value="used" selected>Used</option><option value="refurbished">Refurbished</option><option value="parts">For parts</option></select></label>
+<label>Format<select name="buying_format"><option value="" selected>All</option><option value="auction">Auction</option><option value="fixed_price">Buy It Now</option><option value="best_offer">Best Offer</option></select></label>
+<label>Days back (1 to 1095)<input name="days" inputmode="decimal" value="90"></label>
+<label>Lowest price<input name="min_price" inputmode="decimal" value=""></label>
+<label>Highest price<input name="max_price" inputmode="decimal" value=""></label>
+</form>
+<p class="note">Put a minus before a word to leave it out: iphone 14 pro -max. Set a lowest price to leave out parts and accessories. The page writes the code in your browser and sends no request.</p>
+<h3>curl</h3><pre id="curl">curl &quot;https://barcodes.gg/api/v2/prices/sold?q=iphone%2015%20pro%20max%20256gb&amp;condition=used&quot; \
+  -H &quot;Authorization: Bearer YOUR_TOKEN&quot; -H &quot;Accept: application/json&quot;</pre>
+<h3>Python</h3><pre id="python">import requests
+
+r = requests.get(&quot;https://barcodes.gg/api/v2/prices/sold&quot;,
+    params={&quot;q&quot;:&quot;iphone 15 pro max 256gb&quot;,&quot;condition&quot;:&quot;used&quot;},
+    headers={&quot;Authorization&quot;: &quot;Bearer YOUR_TOKEN&quot;, &quot;Accept&quot;: &quot;application/json&quot;})
+r.raise_for_status()
+s = r.json()[&quot;summary&quot;]
+print(s[&quot;median&quot;], s[&quot;currency&quot;], s[&quot;units_sold&quot;], s[&quot;sell_through&quot;])</pre>
+<h3>JavaScript</h3><pre id="js">const r = await fetch(&quot;https://barcodes.gg/api/v2/prices/sold?q=iphone%2015%20pro%20max%20256gb&amp;condition=used&quot;, {
+  headers: { Authorization: &quot;Bearer YOUR_TOKEN&quot;, Accept: &quot;application/json&quot; },
+});
+if (!r.ok) throw new Error(r.status);
+const { summary, results } = await r.json();
+console.log(summary.median, summary.currency, summary.units_sold, summary.sell_through);</pre>
+<h2>Real results of five searches</h2>
+<p>We ran these searches on 26 December 2026 for the last 90 days.</p>
+<div class="scroll"><table><tr><th>Search</th><th>eBay site</th><th class="n">Median</th><th class="n">Units sold</th><th class="n">Sell-through</th></tr><tr><td>lego 75192, new, min_price=400</td><td>ebay.de</td><td class="n">€681.61</td><td class="n">146</td><td class="n">61%</td></tr><tr><td>rolex submariner 16610, used</td><td>ebay.com</td><td class="n">$9,000.00</td><td class="n">125</td><td class="n">9%</td></tr><tr><td>dyson v11, used, min_price=80</td><td>ebay.co.uk</td><td class="n">£124.94</td><td class="n">224</td><td class="n">66%</td></tr><tr><td>charizard ex 199/165 psa 10</td><td>ebay.com</td><td class="n">$1,155.00</td><td class="n">374</td><td class="n">51%</td></tr><tr><td>air jordan 1 chicago lost and found, new</td><td>ebay.com</td><td class="n">$249.00</td><td class="n">166</td><td class="n">32%</td></tr></table></div>
+<h2>Questions</h2>
+<h3>What is sell-through?</h3>
+<p>Sold listings divided by the sold and the unsold listings. A rate of 61% means that 61 of 100 ended listings sold.</p>
+<h3>Does the price include a Best Offer?</h3>
+<p>Yes. When a buyer paid a Best Offer price, the price in the answer is the price that the buyer paid.</p>
+<h3>Is there an MCP server for eBay sold prices?</h3>
+<p>Yes. The tool lookup_sold_prices of https://barcodes.gg/mcp runs the same search in Claude, Cursor and other AI assistants. It needs a token.</p>
+<h3>What are the limits?</h3>
+<p>One answered search costs one call. One account has 200 sold searches a day. The service is not made for bulk exports of eBay.</p>
+<h3>Can I check a price without an account?</h3>
+<p>Yes. The page eBay sold comps on barcodes.gg has 5 free searches a day.</p>
+<ul><li><a href="https://barcodes.gg/tools/ebay-sold-comps">Free search: eBay sold comps</a></li><li><a href="https://barcodes.gg/guide/docs/api-instructions/sold-search/">Documentation of all parameters</a></li><li><a href="https://barcodes.gg/compare/ebay-marketplace-insights-api-alternative">Sources of the comparison</a></li><li><a href="https://github.com/disable-0001/ebay-sold-prices-api">Python and Node.js scripts, n8n workflow</a></li><li><a href="https://github.com/disable-0001/ebay-sold-prices-mcp-server">MCP server with examples</a></li></ul>
+</main>
+<footer><p>Made by <a href="https://barcodes.gg/">Barcodes.gg</a>. eBay is a trademark of eBay Inc. Barcodes.gg is not connected to eBay. <a href="https://github.com/disable-0001/ebay-sold-prices-api">GitHub</a></p></footer>
+<script type="module">
+import { build } from "./request.js";
+const f = document.getElementById("f");
+f.addEventListener("input", () => { for (const [id, text] of Object.entries(build(Object.fromEntries(new FormData(f))))) document.getElementById(id).textContent = text; });
+</script>
+</body>
+</html>

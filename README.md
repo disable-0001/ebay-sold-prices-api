@@ -13,6 +13,8 @@ curl "https://barcodes.gg/api/v2/prices/sold?q=iphone%2015%20pro%20max%20256gb&c
   -H "Authorization: Bearer YOUR_TOKEN" -H "Accept: application/json"
 ```
 
+**[Build a request in the browser](https://disable-0001.github.io/ebay-sold-prices-api/)** ([Deutsch](https://disable-0001.github.io/ebay-sold-prices-api/de/)): fill in the search, and the page writes the code for curl, Python and JavaScript.
+
 ## Quick start
 
 1. Make an account on [barcodes.gg](https://barcodes.gg/pricing). A new account has 250 test calls for 7 days, without a payment method.

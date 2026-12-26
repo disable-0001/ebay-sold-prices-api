@@ -100,6 +100,11 @@ npx skills add disable-0001/ebay-sold-prices-api
 
 The [Apify Actor](https://apify.com/barcodesgg/ebay-sold-prices) runs the same searches and exports the table to CSV, Excel or JSON. Its source is in the folder [actor](actor).
 
+## Without code: n8n workflow
+
+[n8n/stock-profit-from-ebay-sold-prices.json](n8n/stock-profit-from-ebay-sold-prices.json) is a workflow for n8n (tested with 3.7.6). You upload a CSV with the columns `item` and `cost` in a form.
+You get the list back with the median sold price, the sell-through rate and the estimated profit after your selling fee, best item first. Import the file and add your token as a Header Auth credential.
+
 ## eBay's own APIs
 
 | Route | Sold items | Who can use it |

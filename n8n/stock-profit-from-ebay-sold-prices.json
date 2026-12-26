@@ -1,0 +1,373 @@
+{
+  "name": "Estimate the profit of a stock list from eBay sold prices with Barcodes.gg",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Estimate the profit of a stock list from eBay sold prices\n\n### How it works\nThis workflow is for resellers who want to know which items are worth a listing. It uses what buyers paid on eBay, not what sellers ask.\n1. You upload a CSV with your items and what you paid for each one. You choose the eBay site, the condition and your selling fee.\n2. The workflow searches the eBay sold listings of the last 90 days for each item with the Barcodes.gg API.\n3. It takes the median sold price, subtracts the fee and your cost, and puts the best items on top.\n4. You download the same list with new columns: median_sold_price, units_sold_90_days, sell_through_percent, estimated_profit and note.\n\n### Setup\n1. Create a [Barcodes.gg](https://barcodes.gg/pricing) account and an API token with the ability \"Resale Prices\". The test has 250 calls for 7 days and asks for no payment method.\n2. In **Get the eBay sold prices**, add a Header Auth credential: name `Authorization`, value `Bearer YOUR_TOKEN`.\n3. Publish the workflow and open the form URL of **Upload your stock list**.\n\n### The CSV\nTwo columns are necessary: `item` (write it as a seller writes a title) and `cost` in the currency of the eBay site. The column `min_price` is optional. It keeps parts and accessories out, for example 80 for a vacuum cleaner.\n\n### Limits\nOne item uses one API call. One account has 200 sold searches a day. The profit is an estimate before shipping and tax. Read the note when an item has few sales. Tested with n8n 3.7.6.\n\n### Customization\nReplace the form with Google Sheets or a schedule, or change the 90 days in **Prepare the searches**.\n\nMade by [Barcodes.gg](https://barcodes.gg/ebay-sold-listings-api), the company that runs the API. eBay is a trademark of eBay Inc.",
+        "width": 600,
+        "height": 880,
+        "color": 1
+      },
+      "id": "612a9419-efb6-4385-9df3-1360476cd4c2",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Upload your stock\nA CSV with the columns item and cost.",
+        "width": 640,
+        "height": 360,
+        "color": 7
+      },
+      "id": "f6767a5e-d46f-4aa1-a2af-420b72468776",
+      "name": "Section: upload",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        480,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. See what buyers paid\nOne search for each item in the eBay sold listings of the last 90 days.",
+        "width": 240,
+        "height": 360,
+        "color": 7
+      },
+      "id": "8cb9cd80-9efc-4c5d-96f5-85a937bcc5cd",
+      "name": "Section: search",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1140,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Get the list, best profit first\nMedian price minus fee minus cost, with the sell-through rate.",
+        "width": 640,
+        "height": 360,
+        "color": 7
+      },
+      "id": "b9fc65a6-8af8-4df6-91aa-21cb728533df",
+      "name": "Section: result",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "What is my stock worth on eBay?",
+        "formDescription": "Upload a CSV with the columns item and cost. You get the median sold price and an estimated profit for each item.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "CSV file",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".csv",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Separator in the file",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "comma"
+                  },
+                  {
+                    "option": "semicolon"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "eBay site",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "ebay.com"
+                  },
+                  {
+                    "option": "ebay.co.uk"
+                  },
+                  {
+                    "option": "ebay.de"
+                  },
+                  {
+                    "option": "ebay.fr"
+                  },
+                  {
+                    "option": "ebay.it"
+                  },
+                  {
+                    "option": "ebay.es"
+                  },
+                  {
+                    "option": "ebay.ca"
+                  },
+                  {
+                    "option": "ebay.com.au"
+                  },
+                  {
+                    "option": "ebay.nl"
+                  },
+                  {
+                    "option": "ebay.pl"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Condition",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Used"
+                  },
+                  {
+                    "option": "New"
+                  },
+                  {
+                    "option": "Refurbished"
+                  },
+                  {
+                    "option": "All"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Selling fee in percent",
+              "fieldType": "number",
+              "placeholder": "13",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "d6f02973-045e-4e59-94d8-d25af7f39d01",
+      "name": "Upload your stock list",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        540,
+        300
+      ],
+      "webhookId": "8b581367-76ad-4271-a276-9b2952b9c685"
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "binaryPropertyName": "CSV_file",
+        "options": {
+          "headerRow": true,
+          "enableBOM": true,
+          "delimiter": "={{ $json['Separator in the file'] === 'semicolon' ? ';' : ',' }}"
+        }
+      },
+      "id": "6c0b1bfa-74a1-4594-9119-917e03d2a022",
+      "name": "Read the CSV",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        740,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One search for each row with an item name.\nconst form = $('Upload your stock list').first().json;\nconst number = (value) => {\n  const text = String(value ?? '').replace(/[^\\d.,-]/g, '');\n  if (!text) return null;\n  // \"1.234,50\" and \"1,234.50\": the last separator is the decimal one.\n  const decimal = Math.max(text.lastIndexOf(','), text.lastIndexOf('.'));\n  const parsed = decimal < 0 || /^\\d{1,3}([.,]\\d{3})+$/.test(text) ? Number(text.replace(/[.,]/g, '')) : Number(text.slice(0, decimal).replace(/[.,]/g, '') + '.' + text.slice(decimal + 1));\n  return Number.isFinite(parsed) ? parsed : null;\n};\nconst rows = $input.all().map((item) => item.json);\nconst columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];\nconst blank = Object.fromEntries(columns.map((name) => [name, '']));\nif (!columns.includes('item') || !columns.includes('cost')) throw new Error(`The file needs the columns \"item\" and \"cost\". It has: ${columns.join(' | ') || 'no rows'}. Check the header line and the separator.`);\nconst list = rows.filter((row) => String(row.item ?? '').trim());\nif (list.length > 200) throw new Error(`The file has ${list.length} items. One Barcodes.gg account can make 200 eBay sold searches a day.`);\nconst condition = { 'New': 'new', 'Used': 'used', 'Refurbished': 'refurbished' }[form.Condition];\nreturn list.map((row) => {\n  const search = { q: String(row.item).trim(), site: form['eBay site'].replace('ebay.', ''), days: 90, count: 10 };\n  if (condition) search.condition = condition;\n  const minPrice = number(row.min_price);\n  if (minPrice) search.min_price = minPrice;\n  return { json: { row: { ...blank, ...row }, cost: number(row.cost), search } };\n});"
+      },
+      "id": "965f1423-4b50-487a-a548-93d8d7acd1d6",
+      "name": "Prepare the searches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://barcodes.gg/api/v2/prices/sold",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={{ JSON.stringify($json.search) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "3010fa90-b3c9-4528-930b-c3c817ffdfd1",
+      "name": "Get the eBay sold prices",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1210,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Median sold price, minus the selling fee, minus your cost.\nconst fee = Number($('Upload your stock list').first().json['Selling fee in percent']) / 100;\nconst round = (value) => Math.round(value * 100) / 100;\nreturn $input.all().map((item, index) => {\n  const { row, cost, search } = $('Prepare the searches').itemMatching(index).json;\n  const { summary, error } = item.json;\n  const sold = summary?.median != null;\n  const notes = [];\n  if (!summary) {\n    // The API sends its reason as JSON inside the error text.\n    const reason = String(error?.message ?? item.json.message ?? 'try again later');\n    notes.push(`no answer: ${reason.match(/message[\\\\\"]+:[\\\\\"]+([^\\\\\"]+)/)?.[1] ?? reason}`);\n  }\n  else if (!sold) notes.push('nothing sold in 90 days');\n  else if (summary.sales_used < 10) notes.push(`only ${summary.sales_used} sales`);\n  if (cost === null) notes.push('the cost is not a number');\n  const estimate = sold && cost !== null ? round(summary.median * (1 - fee) - cost) : '';\n  return {\n    json: {\n      ...row,\n      ebay_site: `ebay.${search.site}`,\n      currency: summary?.currency ?? '',\n      median_sold_price: summary?.median ?? '',\n      units_sold_90_days: summary?.units_sold ?? '',\n      sell_through_percent: summary?.sell_through != null ? Math.round(summary.sell_through * 100) : '',\n      estimated_profit: estimate,\n      note: notes.join('; '),\n    },\n    pairedItem: index,\n  };\n}).sort((a, b) => (b.json.estimated_profit === '' ? -Infinity : b.json.estimated_profit) - (a.json.estimated_profit === '' ? -Infinity : a.json.estimated_profit) || 0);"
+      },
+      "id": "2e9ca60b-120e-4ec1-ac0b-4abc5e1fb5bc",
+      "name": "Estimate the profit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "binaryPropertyName": "data",
+        "options": {
+          "fileName": "stock-with-sold-prices.csv",
+          "headerRow": true
+        }
+      },
+      "id": "888d0b3f-8243-498e-afa1-6abca551820f",
+      "name": "Write the CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "respondWith": "returnBinary",
+        "completionTitle": "Your list is ready",
+        "completionMessage": "The download starts now. The items with the highest estimated profit are on top.",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "id": "62ae5300-7a0c-40d8-8d69-01451b0623c4",
+      "name": "Give the file back",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        1860,
+        300
+      ],
+      "webhookId": "c3d65e21-dace-48d3-98ca-ba61d3d4bf4f"
+    }
+  ],
+  "connections": {
+    "Upload your stock list": {
+      "main": [
+        [
+          {
+            "node": "Read the CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the CSV": {
+      "main": [
+        [
+          {
+            "node": "Prepare the searches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare the searches": {
+      "main": [
+        [
+          {
+            "node": "Get the eBay sold prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the eBay sold prices": {
+      "main": [
+        [
+          {
+            "node": "Estimate the profit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Estimate the profit": {
+      "main": [
+        [
+          {
+            "node": "Write the CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write the CSV": {
+      "main": [
+        [
+          {
+            "node": "Give the file back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {}
+}

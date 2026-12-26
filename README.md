@@ -125,8 +125,7 @@ If eBay approves you for Marketplace Insights, or if you check only a few prices
 
 ## Related
 
-- [Go client](https://github.com/disable-0001/barcodes-gg-go) and [PHP client](https://github.com/disable-0001/barcodes-gg-php): barcodes, resale prices and eBay sold prices
-- [TypeScript SDK](https://github.com/Murked/barcodes-js-sdk): `npm install github:Murked/barcodes-js-sdk`
+- Clients for [Python](https://github.com/disable-0001/barcodes-gg-python), [Ruby](https://github.com/disable-0001/barcodes-gg-ruby), [Go](https://github.com/disable-0001/barcodes-gg-go), [Rust](https://github.com/disable-0001/barcodes-gg-rust), [PHP](https://github.com/disable-0001/barcodes-gg-php), [Dart and Flutter](https://github.com/disable-0001/barcodes-gg-dart), [TypeScript](https://github.com/Murked/barcodes-js-sdk)
 - [sneaker-price-api](https://github.com/disable-0001/sneaker-price-api): asks, bids and sales per size on StockX, GOAT (Alias) and more
 - [barcode-validator](https://github.com/disable-0001/barcode-validator): repair a list of UPC and EAN codes before a search
 - [barcodes-gg-mcp](https://github.com/disable-0001/barcodes-gg-mcp): all tools of the MCP server

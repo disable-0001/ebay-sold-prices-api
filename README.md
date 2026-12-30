@@ -119,7 +119,7 @@ A second workflow, [n8n/ebay-sold-price-watch.json](n8n/ebay-sold-price-watch.js
 | nintendo switch oled | $146.48 | $184.39 |
 | iphone 14 pro 256gb | $361.76 | $365.00 |
 
-The same test with 20 searches: [examples/raw-against-filtered-median.csv](examples/raw-against-filtered-median.csv). Both workflows with set-up steps: [n8n-ebay-sold-prices](https://github.com/disable-0001/n8n-ebay-sold-prices).
+Price history per month, quarter or year, with a chart: [ebay-price-history-api](https://github.com/disable-0001/ebay-price-history-api). The same test with 20 searches: [examples/raw-against-filtered-median.csv](examples/raw-against-filtered-median.csv). Both workflows with set-up steps: [n8n-ebay-sold-prices](https://github.com/disable-0001/n8n-ebay-sold-prices).
 
 ## eBay Marketplace Insights API, Finding API and the alternatives
 

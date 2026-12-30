@@ -110,6 +110,15 @@ The [Apify Actor](https://apify.com/barcodesgg/ebay-sold-prices) runs the same s
 [n8n/stock-profit-from-ebay-sold-prices.json](n8n/stock-profit-from-ebay-sold-prices.json) is a workflow for n8n (tested with 3.7.6). You upload a CSV with the columns `item` and `cost` in a form.
 You get the list back with the median sold price, the sell-through rate and the estimated profit after your selling fee, best item first. Import the file and add your token as a Header Auth credential.
 
+A second workflow, [n8n/ebay-sold-price-watch.json](n8n/ebay-sold-price-watch.json), checks a list every Monday and sends one Slack message when something changed (tested with n8n 3.7.7). It says "too few sales" below 10 sales and "look at this first" when the median jumps, because a plain median can be wrong. Example of 30 December 2026, used items on ebay.com, 90 days:
+
+| Search | Median of every match (`raw=true`) | Median after the filter |
+|---|---|---|
+| dyson v11 | $28.57 | $149.99 |
+| lego 75192 | $89.99 | $510.00 |
+| nintendo switch oled | $146.48 | $184.39 |
+| iphone 14 pro 256gb | $361.76 | $365.00 |
+
 ## eBay Marketplace Insights API, Finding API and the alternatives
 
 | Route | Sold items | Who can use it |

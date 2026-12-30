@@ -1,0 +1,624 @@
+{
+  "name": "eBay sold price watch: one Slack message when an item is worth a sale",
+  "nodes": [
+    {
+      "id": "69aea48a-6ab8-52ba-8d38-733130c8bb0a",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -340
+      ],
+      "parameters": {
+        "content": "## eBay sold price watch\n\nEvery Monday this workflow looks up what buyers paid on eBay for each item on your list. It sends one Slack message when something changed: sell now, look at this first, too few sales, or no answer.\n\n### Setup (about 5 minutes)\n1. Run **Set up (run once)**. It makes the data table `ebay_watchlist` with 3 examples.\n2. Make a [Barcodes.gg](https://barcodes.gg/ebay-sold-listings-api) account and an API token with the ability \"Resale Prices\". The test has 250 calls for 7 days and asks for no payment method.\n3. In **Get the eBay sold prices**, add a Header Auth credential: name `Authorization`, value `Bearer YOUR_TOKEN`.\n4. Put your Slack incoming webhook URL in **Settings**.\n5. Write your own items in the data table, then publish the workflow.\n\n### Cost\nOne API call for each item in each run. After the test the API is paid. We make this API.\n\n### Good to know\nSet `min_price` for things with spare parts. The profit is an estimate: it has no shipping cost and no tax.",
+        "width": 470,
+        "height": 640,
+        "color": 4
+      }
+    },
+    {
+      "id": "6fb7d389-2f8e-5503-8eb7-4aed5133e388",
+      "name": "Section: setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -340
+      ],
+      "parameters": {
+        "content": "## 1. Run once\nMakes the data table and adds 3 examples. A second run adds the examples again.",
+        "width": 860,
+        "height": 250,
+        "color": 7
+      }
+    },
+    {
+      "id": "c455ea0e-af3b-5be1-8703-66e785234e00",
+      "name": "Section: check",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -60
+      ],
+      "parameters": {
+        "content": "## 2. Every Monday\nReads your list and asks for the sold prices of the last 90 days.",
+        "width": 860,
+        "height": 330,
+        "color": 7
+      }
+    },
+    {
+      "id": "d221bb51-4b97-508a-9010-91ae16f0f82f",
+      "name": "Section: report",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -60
+      ],
+      "parameters": {
+        "content": "## 3. Report the changes, then save\nSlack comes before the save. If Slack fails, the next run reports the same change again.",
+        "width": 1120,
+        "height": 330,
+        "color": 7
+      }
+    },
+    {
+      "id": "64d840dd-8de7-5cef-89df-957da6406aaa",
+      "name": "Set up (run once)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        -250
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "01eaa542-2293-5c02-851a-abff3b229459",
+      "name": "Make the data table",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        -250
+      ],
+      "parameters": {
+        "resource": "table",
+        "operation": "create",
+        "tableName": "ebay_watchlist",
+        "columns": {
+          "column": [
+            {
+              "name": "item",
+              "type": "string"
+            },
+            {
+              "name": "site",
+              "type": "string"
+            },
+            {
+              "name": "condition",
+              "type": "string"
+            },
+            {
+              "name": "min_price",
+              "type": "number"
+            },
+            {
+              "name": "cost",
+              "type": "number"
+            },
+            {
+              "name": "last_median",
+              "type": "number"
+            },
+            {
+              "name": "last_state",
+              "type": "string"
+            },
+            {
+              "name": "last_note",
+              "type": "string"
+            },
+            {
+              "name": "checked_at",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "createIfNotExists": true
+        }
+      }
+    },
+    {
+      "id": "f855d2a4-c138-5372-aa98-62aa3e0c47ce",
+      "name": "Three examples",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        -250
+      ],
+      "parameters": {
+        "jsCode": "// Three examples. Change them later in the data table \"ebay_watchlist\".\n// item: write it as a seller writes a title. min_price: keeps spare parts out. cost: what you paid.\nreturn [\n  { item: 'dyson v11', site: 'com', condition: 'used', min_price: 60, cost: 80 },\n  { item: 'lego 75192', site: 'com', condition: 'used', min_price: 200, cost: 420 },\n  { item: 'nintendo switch oled', site: 'com', condition: 'used', min_price: 80, cost: 175 },\n].map((json) => ({ json }));"
+      }
+    },
+    {
+      "id": "bbdb6bf8-7336-5c7c-8864-09238d3d5111",
+      "name": "Add the examples",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        -250
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ebay_watchlist"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {}
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "512eab07-503a-5e8b-91e8-a088ba2f5d92",
+      "name": "Every Monday at 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        60,
+        80
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "59592349-7292-50b5-b958-ef50c6e02604",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        80
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "slack_webhook_url",
+              "type": "string",
+              "value": "https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
+            },
+            {
+              "id": "a2",
+              "name": "fee_percent",
+              "type": "number",
+              "value": 13
+            },
+            {
+              "id": "a3",
+              "name": "min_profit",
+              "type": "number",
+              "value": 20
+            },
+            {
+              "id": "a4",
+              "name": "min_sales",
+              "type": "number",
+              "value": 10
+            },
+            {
+              "id": "a5",
+              "name": "jump_percent",
+              "type": "number",
+              "value": 40
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "811d424c-d8de-5a03-a24c-503b9ad6d1e8",
+      "name": "Read the watchlist",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        460,
+        80
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ebay_watchlist"
+        },
+        "returnAll": true
+      }
+    },
+    {
+      "id": "adbf428d-6134-5483-bf77-347d39040b48",
+      "name": "Get the eBay sold prices",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        80
+      ],
+      "parameters": {
+        "url": "https://barcodes.gg/api/v2/prices/sold",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "specifyQuery": "json",
+        "jsonQuery": "={{ JSON.stringify({ q: $json.item, site: $json.site || 'com', condition: $json.condition || 'used', days: 90, count: 10, ...($json.min_price ? { min_price: $json.min_price } : {}) }) }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "a379b54c-4a69-5859-862c-906c021646d7",
+      "name": "Judge each answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        80
+      ],
+      "parameters": {
+        "jsCode": "// One state for each item. The numbers come from the API, the limits from \"Settings\".\nconst s = $('Settings').first().json;\nreturn $input.all().map((answer, index) => {\n  const row = $('Read the watchlist').itemMatching(index).json;\n  const sum = answer.json.summary;\n  const median = sum?.median ?? null;\n  const profit = median === null ? null : Math.round((median * (1 - s.fee_percent / 100) - row.cost) * 100) / 100;\n  const jump = median !== null && row.last_median ? Math.round((median / row.last_median - 1) * 100) : 0;\n  let state, note;\n  if (!sum) {\n    state = 'no_answer';\n    const reason = String(answer.json.error?.message ?? answer.json.message ?? 'no answer from the API');\n    // The API sends its reason as JSON inside the error text.\n    note = (reason.match(/message[\\\\\"]+:[\\\\\"]+([^\\\\\"]+)/)?.[1] ?? reason).slice(0, 200);\n  } else if (sum.sales_used < s.min_sales) {\n    state = 'too_few_sales';\n    note = `only ${sum.sales_used} sales in 90 days`;\n  } else if (Math.abs(jump) >= s.jump_percent) {\n    // A median that jumps is more often a wrong match than a new market price.\n    state = 'check';\n    note = `the median went from ${row.last_median} to ${median} (${jump} %), look at the listings first`;\n  } else {\n    state = profit >= s.min_profit ? 'sell' : 'wait';\n    note = `median ${median} ${sum.currency}, ${sum.sales_used} sales, about ${profit} after the fee and your cost`;\n  }\n  return {\n    json: {\n      row_id: row.id, item: row.item, state, note, old_state: row.last_state ?? '',\n      // Without an answer the last good median stays.\n      median: median ?? row.last_median ?? null,\n      checked_at: new Date().toISOString(),\n    },\n    pairedItem: { item: index },\n  };\n});"
+      }
+    },
+    {
+      "id": "9dbb770a-4e15-5147-ab41-daa6c87c0684",
+      "name": "Write one message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        80
+      ],
+      "parameters": {
+        "jsCode": "// Report a change only. An item that stays \"sell\" for weeks gives one message, not one each week.\n// \"no_answer\" is reported in every run, so a dead token is never silent.\nconst title = { sell: 'Sell now', check: 'Look at this first', no_answer: 'No answer', too_few_sales: 'Too few sales', wait: 'Not worth a sale now' };\nconst clean = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst news = $input.all().map((i) => i.json).filter((r) =>\n  r.state === 'no_answer' || (r.state !== r.old_state && !(r.state === 'wait' && r.old_state !== 'sell')));\nconst text = Object.keys(title)\n  .map((state) => [state, news.filter((r) => r.state === state)])\n  .filter(([, rows]) => rows.length)\n  .map(([state, rows]) => `*${title[state]}*\\n` + rows.map((r) => `• ${clean(r.item)}: ${clean(r.note)}`).join('\\n'))\n  .join('\\n\\n');\nreturn [{ json: { text } }];"
+      }
+    },
+    {
+      "id": "3295296d-8438-5523-97cd-5cd26cb78d28",
+      "name": "Is there news?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        80
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "37718804-af2b-5925-8903-3395dfb18425",
+      "name": "Send it to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Settings').first().json.slack_webhook_url }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "b8b33ac2-5b43-5a60-8b69-0746f7b509d9",
+      "name": "Rows to save",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        80
+      ],
+      "parameters": {
+        "jsCode": "return $('Judge each answer').all().map((i) => ({ json: i.json }));"
+      }
+    },
+    {
+      "id": "eabc67ef-39f1-513b-8226-a4cdbd81bacb",
+      "name": "Save the state",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1860,
+        80
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ebay_watchlist"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id",
+              "condition": "eq",
+              "keyValue": "={{ $json.row_id }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "last_median": "={{ $json.median }}",
+            "last_state": "={{ $json.state }}",
+            "last_note": "={{ $json.note }}",
+            "checked_at": "={{ $json.checked_at }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "last_median",
+              "displayName": "last_median",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_state",
+              "displayName": "last_state",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_note",
+              "displayName": "last_note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "checked_at",
+              "displayName": "checked_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Set up (run once)": {
+      "main": [
+        [
+          {
+            "node": "Make the data table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make the data table": {
+      "main": [
+        [
+          {
+            "node": "Three examples",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Three examples": {
+      "main": [
+        [
+          {
+            "node": "Add the examples",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every Monday at 08:00": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Read the watchlist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read the watchlist": {
+      "main": [
+        [
+          {
+            "node": "Get the eBay sold prices",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get the eBay sold prices": {
+      "main": [
+        [
+          {
+            "node": "Judge each answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Judge each answer": {
+      "main": [
+        [
+          {
+            "node": "Write one message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write one message": {
+      "main": [
+        [
+          {
+            "node": "Is there news?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is there news?": {
+      "main": [
+        [
+          {
+            "node": "Send it to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rows to save",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send it to Slack": {
+      "main": [
+        [
+          {
+            "node": "Rows to save",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rows to save": {
+      "main": [
+        [
+          {
+            "node": "Save the state",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

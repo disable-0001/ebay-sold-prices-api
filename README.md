@@ -119,6 +119,8 @@ A second workflow, [n8n/ebay-sold-price-watch.json](n8n/ebay-sold-price-watch.js
 | nintendo switch oled | $146.48 | $184.39 |
 | iphone 14 pro 256gb | $361.76 | $365.00 |
 
+The same test with 20 searches: [examples/raw-against-filtered-median.csv](examples/raw-against-filtered-median.csv). Both workflows with set-up steps: [n8n-ebay-sold-prices](https://github.com/disable-0001/n8n-ebay-sold-prices).
+
 ## eBay Marketplace Insights API, Finding API and the alternatives
 
 | Route | Sold items | Who can use it |
@@ -127,6 +129,8 @@ A second workflow, [n8n/ebay-sold-price-watch.json](n8n/ebay-sold-price-watch.js
 | Finding API (`findCompletedItems`) | It did | Nobody. eBay closed it in February 2025 |
 | Browse API | No, active listings only | eBay developers with production access |
 | Product research (Terapeak) | Yes, on screen, 3 years | Sellers with Seller Hub |
+
+Old Marketplace Insights code can stay as it is: [ebay-marketplace-insights-api-alternative](https://github.com/disable-0001/ebay-marketplace-insights-api-alternative) takes the same request and gives the same answer shape.
 
 If eBay approves you for Marketplace Insights, or if you check only a few prices in Seller Hub, you do not need this API. The sources are on [our comparison page](https://barcodes.gg/compare/ebay-marketplace-insights-api-alternative).
 
